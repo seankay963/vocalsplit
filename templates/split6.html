@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>🎵 Vocal & Music Splitter</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            padding: 30px;
+        }
+        h1, h2 {
+            text-align: center;
+        }
+        .card {
+            background: #fff;
+            max-width: 900px;
+            margin: 20px auto;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,.1);
+        }
+        button {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        .delete-btn {
+            background: #e53935;
+            margin-left: 10px;
+        }
+        audio {
+            width: 100%;
+            margin-top: 6px;
+        }
+        .stem {
+            margin-bottom: 15px;
+        }
+        .error {
+            color: red;
+            text-align: center;
+            font-weight: bold;
+        }
+        hr {
+            margin: 30px 0;
+        }
+    </style>
+</head>
+<body>
+
+<h1>🎶 AI Vocal & Music Splitter</h1>
+
+<!-- Upload -->
+<div class="card">
+    <h2>Upload & Split</h2>
+    <form method="POST" enctype="multipart/form-data">
+        <input type="file" name="audio" accept=".mp3,.wav" required>
+        <br><br>
+        <button type="submit">Split Audio</button>
+    </form>
+    {% if error %}
+        <p class="error">{{ error }}</p>
+    {% endif %}
+</div>
+
+<!-- Latest Result -->
+{% if files %}
+<div class="card">
+    <h2>Latest Split Result</h2>
+    {% for file in files %}
+        <div class="stem">
+            <strong>{{ file }}</strong>
+            <audio controls>
+                <source src="{{ url_for('download_file', folder=folder, filename=file) }}" type="audio/wav">
+            </audio>
+            <a href="{{ url_for('download_file', folder=folder, filename=file) }}">
+                <button>Download</button>
+            </a>
+        </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- Library -->
+<div class="card">
+    <h2>🎧 Split Library</h2>
+
+    {% if library %}
+        {% for song in library %}
+            <h3>
+                <button onclick="toggleStems('stems-{{ loop.index }}')">
+                    ▶ Show / Hide
+                </button>
+
+                {{ song.name }}
+
+                <form method="POST"
+                      action="{{ url_for('delete_folder', folder=song.name) }}"
+                      style="display:inline;"
+                      onsubmit="return confirm('Delete this split permanently?');">
+                    <button class="delete-btn">🗑 Delete</button>
+                </form>
+            </h3>
+
+            <!-- Hidden stems -->
+            <div id="stems-{{ loop.index }}" style="display:none; margin-left:20px;">
+                {% for stem in song.stems %}
+                    <div class="stem">
+                        {{ stem }}
+                        <audio controls preload="none">
+                            <source src="{{ url_for('download_file', folder=song.path, filename=stem) }}" type="audio/wav">
+                        </audio>
+                        <a href="{{ url_for('download_file', folder=song.path, filename=stem) }}">
+                            <button>Download</button>
+                        </a>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <hr>
+        {% endfor %}
+    {% else %}
+        <p>No songs split yet.</p>
+    {% endif %}
+</div>
+<script>
+function toggleStems(id) {
+    const section = document.getElementById(id);
+    if (section.style.display === "none") {
+        section.style.display = "block";
+    } else {
+        section.style.display = "none";
+    }
+}
+</script>
+</body>
+</html>
